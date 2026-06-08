@@ -1,13 +1,13 @@
-package ir.varse.criteriasample;
+ package ir.varse.criteriasample;
 
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+ import org.junit.jupiter.api.Test;
+ import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class CriteriaSampleApplicationTests {
+ @SpringBootTest
+ class CriteriaSampleApplicationTests {
 
-    @Test
-    void contextLoads() {
-    }
+     @Test
+     void contextLoads() {
+     }
 
-}
+ }
