@@ -2,13 +2,11 @@ package ir.varse.uti;
 
 import ir.varse.search.CompareType;
 import ir.varse.search.SpecificationField;
-import org.springframework.data.jpa.domain.Specification;
-
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.From;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Predicate;
+import org.springframework.data.jpa.domain.Specification;
+
 import java.lang.reflect.Field;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -16,10 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class SpecificationUtils {
-
-    private SpecificationUtils() {
-    }
-
     public static <T> Specification<T> buildSpecification(Object request) {
         return (root, query, cb) -> {
 
@@ -51,33 +45,45 @@ public final class SpecificationUtils {
 
                 Path<?> attribute = getPath(root, path);
 
-                //SPECIAL HANDLING FOR LocalDate (DAY BASED COMPARE)
                 if (value instanceof LocalDate dateValue) {
                     LocalDateTime start = dateValue.atStartOfDay();
                     LocalDateTime end = start.plusDays(1);
 
-                    predicates.add(cb.between(attribute.as(LocalDateTime.class), start, end));
+                    predicates.add(
+                            cb.between(attribute.as(LocalDateTime.class), start, end)
+                    );
 
                     continue;
                 }
 
-                predicates.add(toPredicate(cb, attribute, compare, value));
+                switch (compare) {
+                    case EQUAL:
+                        predicates.add(cb.equal(attribute, value));
+                        break;
+
+                    case GREATER_THAN:
+                        predicates.add(cb.greaterThan(attribute.as(Comparable.class), (Comparable) value));
+                        break;
+
+                    case GREATER_THAN_EQUAL:
+                        predicates.add(cb.greaterThanOrEqualTo(attribute.as(Comparable.class), (Comparable) value));
+                        break;
+
+                    case LESS_THAN:
+                        predicates.add(cb.lessThan(attribute.as(Comparable.class), (Comparable) value));
+                        break;
+
+                    case LESS_THAN_EQUAL:
+                        predicates.add(cb.lessThanOrEqualTo(attribute.as(Comparable.class), (Comparable) value));
+                        break;
+
+                    case LIKE:
+                        predicates.add(cb.like(attribute.as(String.class), "%" + value + "%"));
+                        break;
+                }
             }
 
-            return cb.and(predicates.toArray(Predicate[]::new));
-        };
-    }
-
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private static Predicate toPredicate(CriteriaBuilder cb, Path<?> attribute, CompareType compare, Object value) {
-        Expression<Comparable> comparable = attribute.as(Comparable.class);
-        return switch (compare) {
-            case EQUAL -> cb.equal(attribute, value);
-            case GREATER_THAN -> cb.greaterThan(comparable, (Comparable) value);
-            case GREATER_THAN_EQUAL -> cb.greaterThanOrEqualTo(comparable, (Comparable) value);
-            case LESS_THAN -> cb.lessThan(comparable, (Comparable) value);
-            case LESS_THAN_EQUAL -> cb.lessThanOrEqualTo(comparable, (Comparable) value);
-            case LIKE -> cb.like(attribute.as(String.class), "%" + value + "%");
+            return cb.and(predicates.toArray(new Predicate[0]));
         };
     }
 
