@@ -1,4 +1,4 @@
-# criteria-parent
+# dynamic-criteria
 
 A small, annotation-driven dynamic query toolkit for Spring Data JPA. Annotate the
 fields of a plain request object and the library turns it into a JPA
